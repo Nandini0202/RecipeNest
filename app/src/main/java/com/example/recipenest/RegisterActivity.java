@@ -1,5 +1,7 @@
 package com.example.recipenest;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -29,6 +31,7 @@ public class RegisterActivity extends AppCompatActivity {
         usernameField = findViewById(R.id.username); // Email field
         passwordField = findViewById(R.id.password);
         registerButton = findViewById(R.id.register_button);
+        TextView loginLink = findViewById(R.id.sign_in_link);
 
         // Set up register button logic
         registerButton.setOnClickListener(new View.OnClickListener() {
@@ -37,6 +40,16 @@ public class RegisterActivity extends AppCompatActivity {
                 registerUser();
             }
         });
+
+        // Set up register link logic
+        loginLink.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                startActivity(intent);
+            }
+        });
+
     }
 
     private void registerUser() {
@@ -52,17 +65,36 @@ public class RegisterActivity extends AppCompatActivity {
             passwordField.setError("Password must be at least 6 characters.");
             return;
         }
-
-        // Firebase Authentication for registration
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_SHORT).show();
-                        finish(); // Close RegisterActivity and return to LoginActivity
+                        //  Store email in SharedPreferences
+                        SharedPreferences prefs = getSharedPreferences("UserData", MODE_PRIVATE);
+                        SharedPreferences.Editor editor = prefs.edit();
+                        editor.putString("email", email);
+                        editor.apply();
+
+                        // Explicitly navigate to Sign-In page
+                        Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK); // Clear the stack
+                        startActivity(intent);
+                        finish(); // Close RegisterActivity
                     } else {
                         Toast.makeText(RegisterActivity.this, "Registration failed: " + task.getException().getMessage(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
+        // Firebase Authentication for registration
+//        mAuth.createUserWithEmailAndPassword(email, password)
+//                .addOnCompleteListener(task -> {
+//                    if (task.isSuccessful()) {
+//                        Toast.makeText(RegisterActivity.this, "Registration successful!", Toast.LENGTH_SHORT).show();
+//                        finish(); // Close RegisterActivity and return to LoginActivity
+//                    } else {
+//                        Toast.makeText(RegisterActivity.this, "Registration failed: " + task.getException().getMessage(),
+//                                Toast.LENGTH_SHORT).show();
+//                    }
+//                });
     }
 }
